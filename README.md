@@ -100,17 +100,37 @@ RAG is a pattern that retrieves relevant information from an external knowledge 
 
 The complete flow is:
 
-```text
-prepare documents
-      ↓
-index: chunk + embed + store
-      ↓
-retrieve relevant chunks for a question
-      ↓
-augment an LLM prompt with those chunks
-      ↓
-generate, cite, and evaluate the answer
+```mermaid
+flowchart LR
+    A[HR policy documents<br/>TXT, PDF, DOCX] --> B[Load and extract text]
+    B --> C[Split into chunks]
+    C --> D[Create embeddings]
+    D --> E[(Vector database<br/>chunks + vectors + metadata)]
+
+    U[Employee question] --> Q[Embed question]
+    Q --> R[Retriever<br/>similarity / MMR / filters]
+    E --> R
+    R --> X[Relevant document chunks]
+    X --> P[Prompt template<br/>question + context + rules]
+    U --> P
+    P --> L[LLM]
+    L --> O[Answer with source citations]
+    O --> V[Evaluate groundedness<br/>and relevance]
+
+    classDef data fill:#e8f1ff,stroke:#356ae6,color:#111;
+    classDef process fill:#eaf7ea,stroke:#2e8b57,color:#111;
+    classDef result fill:#fff4d6,stroke:#c58a00,color:#111;
+    class A,E,U,X data;
+    class B,C,D,Q,R,P,L,V process;
+    class O result;
 ```
+
+The diagram has two paths that meet at retrieval:
+
+- **Indexing path:** documents are loaded, chunked, embedded, and stored before a question is asked.
+- **Question path:** the employee's question is embedded, matched against the vector database, and combined with the retrieved chunks in the LLM prompt.
+
+The LLM does not search the documents directly. The retriever selects the context first; the LLM then generates an answer from the question, instructions, and selected context.
 
 The course covers the lifecycle in three stages of learning:
 

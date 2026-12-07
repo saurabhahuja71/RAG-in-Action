@@ -73,6 +73,42 @@ user question → question embedding → similarity search → relevant chunks
                                              context + question → LLM answer
 ```
 
+### RAG application flow
+
+Here is the pictorial view of the HR policy RAG application we are building:
+
+```mermaid
+flowchart TB
+    subgraph INDEX[Offline indexing: prepare the knowledge base]
+        DOCS[HR policies<br/>TXT / PDF / DOCX] --> LOAD[Document loaders]
+        LOAD --> SPLIT[Text splitter<br/>overlapping chunks]
+        SPLIT --> EMBED[Embedding model]
+        EMBED --> STORE[(Chroma vector store)]
+        SPLIT -. store original text + source .-> STORE
+    end
+
+    subgraph QUERY[Online question answering]
+        QUESTION[Employee question] --> QEMBED[Question embedding]
+        QEMBED --> SEARCH[Retriever]
+        SEARCH --> CONTEXT[Relevant policy chunks]
+        QUESTION --> PROMPT[Prompt template]
+        CONTEXT --> PROMPT
+        PROMPT --> MODEL[LLM]
+        MODEL --> ANSWER[Grounded answer<br/>and citations]
+    end
+
+    STORE --> SEARCH
+
+    classDef input fill:#e8f1ff,stroke:#356ae6,color:#111;
+    classDef step fill:#eaf7ea,stroke:#2e8b57,color:#111;
+    classDef output fill:#fff4d6,stroke:#c58a00,color:#111;
+    class DOCS,QUESTION,CONTEXT input;
+    class LOAD,SPLIT,EMBED,STORE,QEMBED,SEARCH,PROMPT,MODEL step;
+    class ANSWER output;
+```
+
+The top section runs when documents are added or updated. The bottom section runs for every employee question. Day 1 builds the top indexing section and tests the retriever; Day 2 connects the retrieved context to the prompt and LLM; Day 3 improves retrieval, adds citations and evaluation, and exposes the flow through FastAPI.
+
 RAG has two stages:
 
 1. **Indexing:** prepare documents and store searchable representations.
