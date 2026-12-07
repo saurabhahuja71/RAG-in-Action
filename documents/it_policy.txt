@@ -1,0 +1,16 @@
+ABC Technologies - IT Policy
+
+1. Password Reset
+
+Employees can reset their passwords
+using the self-service password portal.
+
+2. VPN Access
+
+Remote employees must connect through
+the company VPN. 
+
+3. Laptop Support
+
+Employees can contact the IT helpdesk
+for laptop-related technical issues.
