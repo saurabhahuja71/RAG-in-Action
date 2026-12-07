@@ -2,11 +2,66 @@
 
 ## RAG fundamentals and document processing
 
-This tutorial is for someone who knows basic Python and has a basic awareness of large language models (LLMs). By the end, you will understand the RAG architecture and will have loaded documents, split them into chunks, generated embeddings, and stored those embeddings in a local vector database.
+This tutorial is for someone who knows basic Python and has a basic awareness of large language models (LLMs). Day 1 starts with the three small HR assistant examples in this repository so that you understand system prompts, LLM calls, and conversation history before working with documents. By the end, you will understand the RAG architecture and will have loaded documents, split them into chunks, generated embeddings, and stored those embeddings in a local vector database.
 
 The examples use the HR policy documents in this repository.
 
-## 1. What are we building?
+## 1. First understand LLMs and system prompts
+
+Before adding retrieval, start with the repository's three assistant examples. They show the problem that RAG will eventually solve: an LLM can follow instructions and remember a conversation, but it does not automatically have access to your organization's documents.
+
+### 1.1 A system prompt and one LLM call
+
+Open [`hr_agent.py`](hr_agent.py). It creates a `ChatOllama` LLM and sends it a prompt containing:
+
+- a **system prompt**, which defines the assistant's role, behavior, and boundaries; and
+- the employee's **question**, which is the current user input.
+
+The important call is:
+
+```python
+response = llm.invoke(prompt)
+```
+
+The system prompt tells the model that it is an HR assistant and that it must not invent policies. However, this example explicitly says that the assistant has no access to company documents. It can answer general questions, but it cannot reliably answer questions about the actual HR policies in `documents/`.
+
+Run it with a local Ollama model configured in the file:
+
+```bash
+python hr_agent.py
+```
+
+Try a general question and a question about one of the repository's policies. Observe that the model has no grounded policy context yet. Type `exit` to stop.
+
+### 1.2 Add conversation memory in Python
+
+Open [`hr_agent_memory.py`](hr_agent_memory.py). It keeps previous messages in the `conversation_memory` list and sends them again with every new question:
+
+```text
+system prompt + previous messages + new employee question → LLM
+```
+
+This allows follow-up questions such as “Can you explain that?” because the earlier exchange is included in the next request. This is **conversation memory**, not document retrieval. The list disappears when the program stops.
+
+### 1.3 Persist conversation memory in SQLite
+
+Open [`hr_agent_db_memory.py`](hr_agent_db_memory.py). It stores the conversation in the SQLite database `hr_database` (relative to the directory where the script is run) and reloads the messages for each question. This means the conversation can survive a program restart.
+
+The three examples demonstrate the progression:
+
+| Example | What it teaches | Limitation |
+| --- | --- | --- |
+| [`hr_agent.py`](hr_agent.py) | System prompt, user question, and one LLM call | No memory and no document knowledge |
+| [`hr_agent_memory.py`](hr_agent_memory.py) | Conversation history in a Python list | Memory is lost when the process stops |
+| [`hr_agent_db_memory.py`](hr_agent_db_memory.py) | Persistent history using SQLite | Conversation history is not the same as policy retrieval |
+
+### 1.4 What a system prompt can and cannot do
+
+A system prompt can define behavior, response style, and instructions such as “say that the information is unavailable when you do not know.” It cannot insert the contents of a policy document into the model. To answer from private or changing documents, the application must load and retrieve relevant content. That is where RAG begins.
+
+After trying the examples, continue with the RAG architecture below.
+
+## 2. What are we building?
 
 An LLM is good at generating language, but it does not automatically know your private or newly updated documents. Retrieval-Augmented Generation (RAG) gives the LLM relevant information at question time:
 
@@ -25,7 +80,7 @@ RAG has two stages:
 
 Day 1 focuses on the indexing stage. Generation is covered in the next lesson.
 
-## 2. RAG, LLMs, and fine-tuning
+## 3. RAG, LLMs, and fine-tuning
 
 An LLM is a model trained to predict and generate text. It can answer general questions, summarize, classify, and follow instructions. Its knowledge may be incomplete, stale, or unrelated to your organization's private data.
 
@@ -41,7 +96,7 @@ Fine-tuning changes model behavior or teaches a model a pattern, style, or speci
 
 RAG does not guarantee truth. Retrieval quality, chunking, source quality, and the model's use of context all need to be evaluated.
 
-## 3. Embeddings and vector databases
+## 4. Embeddings and vector databases
 
 An **embedding** is a list of numbers representing the meaning of text. Texts with similar meanings tend to have embeddings that are close together according to a distance measure such as cosine similarity.
 
@@ -55,7 +110,7 @@ Important distinction:
 - The original chunk is what the future LLM needs as readable context.
 - Metadata such as filename, page number, and section helps trace and filter results.
 
-## 4. Set up the Day 1 lab
+## 5. Set up the Day 1 lab
 
 From the repository root, create a virtual environment and install the packages:
 
@@ -70,7 +125,7 @@ python -m pip install langchain-community langchain-text-splitters \
 
 The existing `documents/` directory contains text files. You can add `.pdf` and `.docx` files later to exercise the other loaders.
 
-## 5. Load text, PDF, and Word documents
+## 6. Load text, PDF, and Word documents
 
 Different file types need different loaders because the text is stored differently. The following example loads all three supported types and keeps the filename in metadata.
 
@@ -121,7 +176,7 @@ for document in documents[:3]:
 
 For a scanned PDF, a normal PDF loader may return little or no text. That requires an OCR step, which is outside this Day 1 lab.
 
-## 6. Split documents into useful chunks
+## 7. Split documents into useful chunks
 
 LLM context windows are limited, and retrieving an entire long document is noisy. A text splitter creates smaller overlapping pieces. The overlap helps preserve meaning when a sentence or paragraph crosses a chunk boundary.
 
@@ -145,7 +200,7 @@ for number, chunk in enumerate(chunks[:3], start=1):
 
 There is no universal best chunk size. Start with a size that keeps one policy section together, then measure retrieval quality. The repository's [`chunking.py`](chunking.py) is the first simple version of this exercise; this lesson extends it to multiple file types and preserves metadata.
 
-## 7. Generate embeddings and store them in Chroma
+## 8. Generate embeddings and store them in Chroma
 
 This example uses a local Hugging Face embedding model, so the lab does not require an API key. The first run may download the model.
 
@@ -175,7 +230,7 @@ files → loaders → Document objects → chunks → embeddings → Chroma
 
 The `persist_directory` makes the local collection reusable between runs. Do not commit `.chroma/` or downloaded model caches to Git.
 
-## 8. Test retrieval before adding an LLM
+## 9. Test retrieval before adding an LLM
 
 Retrieval should be tested independently from answer generation. This makes it clear whether a poor answer came from missing context or from the LLM.
 
@@ -191,7 +246,7 @@ for rank, (document, score) in enumerate(results, start=1):
 
 Ask at least three questions and inspect the returned chunks. A useful result should contain the answer or the policy section needed to answer it. If it does not, check the source documents, chunk size, embedding model, and question wording before changing the LLM.
 
-## 9. Day 1 checklist
+## 10. Day 1 checklist
 
 - [ ] Explain what an LLM does and why RAG is useful.
 - [ ] Explain when RAG is a better fit than fine-tuning.
@@ -204,7 +259,7 @@ Ask at least three questions and inspect the returned chunks. A useful result sh
 - [ ] Store chunks and embeddings in a local vector database.
 - [ ] Run similarity search and inspect the retrieved sources.
 
-## 10. Reflection questions
+## 11. Reflection questions
 
 1. What information would be lost if the chunk overlap were zero?
 2. Why should the source filename be stored as metadata?

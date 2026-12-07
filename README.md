@@ -8,6 +8,7 @@ Before starting, you should have:
 
 - basic Python knowledge: variables, functions, loops, imports, virtual environments, and reading files;
 - basic awareness of LLMs and prompts;
+- willingness to run and inspect the introductory HR assistant examples;
 - a terminal and a code editor such as VS Code;
 - Python 3.10 or newer; and
 - permission to install Python packages and download a local embedding model.
@@ -55,6 +56,8 @@ Tutorial: [DAY1_TUTORIAL.md](DAY1_TUTORIAL.md)
 
 You will learn to:
 
+- understand system prompts, LLM calls, and the difference between model instructions and retrieved context;
+- compare no memory, in-memory conversation history, and SQLite-backed conversation history;
 - explain RAG, embeddings, vector databases, and RAG versus fine-tuning;
 - load text, PDF, and Word documents;
 - split documents into overlapping chunks while preserving metadata;
