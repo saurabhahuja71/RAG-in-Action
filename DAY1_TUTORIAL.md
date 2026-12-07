@@ -25,9 +25,26 @@ response = llm.invoke(prompt)
 
 The system prompt tells the model that it is an HR assistant and that it must not invent policies. However, this example explicitly says that the assistant has no access to company documents. It can answer general questions, but it cannot reliably answer questions about the actual HR policies in `documents/`.
 
-Run it with a local Ollama model configured in the file:
+Before running the examples, install Ollama and download the model used by the
+code. In one terminal, start Ollama on the configured port:
 
 ```bash
+curl -fsSL https://ollama.com/install.sh | sh
+export OLLAMA_HOST=127.0.0.1:11435
+ollama serve
+```
+
+Keep that terminal running. In a second terminal, pull the model:
+
+```bash
+export OLLAMA_HOST=127.0.0.1:11435
+ollama pull qwen3:8b
+```
+
+Then, from the repository root, run the example:
+
+```bash
+export OLLAMA_HOST=127.0.0.1:11435
 python hr_agent.py
 ```
 

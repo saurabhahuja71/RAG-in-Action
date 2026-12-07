@@ -11,7 +11,28 @@ Before starting, you should have:
 - willingness to run and inspect the introductory HR assistant examples;
 - a terminal and a code editor such as VS Code;
 - Python 3.10 or newer; and
-- permission to install Python packages and download a local embedding model.
+- permission to install Python packages and download local models.
+
+The introductory HR assistant examples use [Ollama](https://ollama.com/) with the
+`qwen3:8b` model. Install Ollama, then start it on the port used by the examples
+and download the model:
+
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+export OLLAMA_HOST=127.0.0.1:11435
+ollama serve
+```
+
+Keep `ollama serve` running, open a second terminal, and run:
+
+```bash
+export OLLAMA_HOST=127.0.0.1:11435
+ollama pull qwen3:8b
+```
+
+Run the Python examples from a terminal where `OLLAMA_HOST` is set. On systems
+where Ollama is already managed as a service, start that service instead of
+running `ollama serve`, but keep the same host and port configuration.
 
 You do not need prior experience with vector databases, LangChain, embeddings, or machine learning. Those concepts are introduced step by step.
 
@@ -42,6 +63,13 @@ python -m pip install --upgrade pip
 python -m pip install langchain-community langchain-text-splitters \
     langchain-huggingface langchain-chroma chromadb pypdf python-docx \
     sentence-transformers
+```
+
+With Ollama still running, the introductory agent can be started with:
+
+```bash
+export OLLAMA_HOST=127.0.0.1:11435
+python hr_agent.py
 ```
 
 The first embedding run may download `sentence-transformers/all-MiniLM-L6-v2`. An internet connection is required for that first download. Later runs can use the local model cache.
