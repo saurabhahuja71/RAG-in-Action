@@ -80,6 +80,26 @@ RAG has two stages:
 
 Day 1 focuses on the indexing stage. Generation is covered in the next lesson.
 
+### The complete RAG lifecycle
+
+The workshop divides the RAG lifecycle into these connected stages:
+
+1. **Prepare:** collect trusted source documents and extract readable text.
+2. **Index:** split text into chunks, create an embedding for each chunk, and store the chunks, vectors, and metadata.
+3. **Retrieve:** embed a user's question and search the vector store for the most relevant chunks.
+4. **Augment:** place the retrieved chunks into a prompt together with the user's question and instructions for the LLM.
+5. **Generate and evaluate:** let the LLM answer from the supplied context, cite the sources where possible, and test whether the answer is supported.
+
+The first three-day learning path follows this lifecycle:
+
+| Day | Focus | Lifecycle stages | Expected result |
+| --- | --- | --- | --- |
+| Day 1 | Foundations and document processing | Prepare and Index | A searchable local vector store built from policy documents |
+| Day 2 | Building a RAG application | Retrieve, Augment, and Generate | A question-answering application that uses retrieved context |
+| Day 3 | Advanced RAG and deployment | Evaluate and improve every stage | A more reliable, source-aware REST application |
+
+This order is deliberate. A model cannot retrieve useful context from documents that were loaded incorrectly or split poorly, and an LLM cannot produce a grounded answer if retrieval returns irrelevant chunks.
+
 ## 3. RAG, LLMs, and fine-tuning
 
 An LLM is a model trained to predict and generate text. It can answer general questions, summarize, classify, and follow instructions. Its knowledge may be incomplete, stale, or unrelated to your organization's private data.
@@ -266,6 +286,54 @@ Ask at least three questions and inspect the returned chunks. A useful result sh
 3. What could cause a relevant policy not to be retrieved?
 4. Why is retrieval testing useful before connecting an LLM?
 5. Would changing a policy require fine-tuning the model in this design?
+
+## Three-day completion map
+
+### Day 1 — Foundations and document processing
+
+Day 1 answers: **What is RAG, and how do documents become searchable?**
+
+- Understand LLMs, system prompts, and conversation memory using the three HR assistant examples.
+- Define RAG and compare it with fine-tuning.
+- Understand the RAG architecture and lifecycle.
+- Load text, PDF, and Word files.
+- Extract text and preserve source metadata.
+- Split documents into overlapping chunks.
+- Generate embeddings and store them in Chroma.
+- Test similarity search without involving an LLM.
+
+**Day 1 deliverable:** a local, searchable document index.
+
+### Day 2 — Build a basic RAG application
+
+Day 2 answers: **How does an application retrieve context and use it to answer a question?**
+
+- Reuse the Day 1 vector store.
+- Create a retriever that returns the relevant chunks for a question.
+- Learn how `k` controls the number of retrieved results.
+- Create a prompt template containing the question and retrieved context.
+- Connect the prompt to a local or hosted LLM.
+- Build a simple retrieval chain with LangChain.
+- Test factual, ambiguous, and out-of-scope questions.
+- Compare an answer with context against an answer without context.
+
+**Day 2 deliverable:** a working command-line RAG assistant that answers from the policy documents.
+
+### Day 3 — Improve, evaluate, and deploy RAG
+
+Day 3 answers: **How do we make RAG more reliable and expose it as an application?**
+
+- Tune Top-K retrieval and inspect the precision of returned chunks.
+- Compare similarity search with Maximum Marginal Relevance (MMR) to reduce repetitive results.
+- Filter results using metadata such as filename, document type, section, or date.
+- Add conversation memory without allowing unrelated history to pollute retrieval.
+- Add source citations so users can inspect supporting documents.
+- Evaluate answers for relevance, groundedness, completeness, and refusal when context is missing.
+- Wrap document processing, retrieval, and generation in a FastAPI REST API.
+- Test the API using Postman or equivalent HTTP tools.
+- Combine the pieces into an end-to-end application.
+
+**Day 3 deliverable:** an evaluated, source-aware RAG API with a documented test set.
 
 ## Next lesson
 

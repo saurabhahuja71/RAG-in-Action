@@ -94,13 +94,49 @@ Generated vector stores, model caches, virtual environments, and secrets should 
 
 Read each lesson in order, run the code yourself, and inspect the output rather than copying it without testing. For every retrieval change, test several questions and check whether the returned source chunks actually support the expected answer.
 
-## Course map
+## RAG stages covered in this course
+
+RAG is a pattern that retrieves relevant information from an external knowledge source and supplies it to an LLM at question time. The model then generates an answer using that retrieved context instead of relying only on its training data or conversation history.
+
+The complete flow is:
+
+```text
+prepare documents
+      ↓
+index: chunk + embed + store
+      ↓
+retrieve relevant chunks for a question
+      ↓
+augment an LLM prompt with those chunks
+      ↓
+generate, cite, and evaluate the answer
+```
+
+The course covers the lifecycle in three stages of learning:
+
+1. **Prepare and index:** load documents, extract text, chunk content, generate embeddings, and store vectors.
+2. **Retrieve and generate:** search for relevant chunks, build a context-aware prompt, and generate an answer with an LLM.
+3. **Improve and deploy:** tune retrieval, add MMR and metadata filtering, preserve useful conversation memory, cite sources, evaluate answers, and expose the pipeline through FastAPI.
+
+## Detailed three-day course map
 
 | Stage | Main topics | Status |
 | --- | --- | --- |
-| Day 1 | RAG fundamentals, document loading, chunking, embeddings, vector storage | Completed |
-| Day 2 | LangChain, retrievers, prompts, LLM answers, simple RAG pipeline | Planned |
-| Day 3 | Retrieval improvements, memory, citations, FastAPI, end-to-end assessment | Planned |
+| Day 1 | LLMs and system prompts; conversation memory; RAG definition and architecture; document loading; text extraction; chunking; embeddings; vector storage; retrieval inspection | Completed |
+| Day 2 | LangChain document objects; retrievers; Top-K; prompt templates; context augmentation; LLM generation; simple RAG chain; query testing | Planned |
+| Day 3 | Similarity search versus MMR; metadata filtering; conversation memory; source citations; evaluation; FastAPI REST API; Postman; end-to-end project | Planned |
+
+### Day 1 outcome
+
+Build a local searchable index from the sample HR policies and understand why clean preparation and indexing are prerequisites for good retrieval.
+
+### Day 2 outcome
+
+Build a command-line RAG assistant that retrieves policy chunks and uses them as context when generating answers.
+
+### Day 3 outcome
+
+Improve the assistant's retrieval and trustworthiness, add citations and evaluation, and deploy the complete pipeline as a REST API.
 
 ## Notes
 
