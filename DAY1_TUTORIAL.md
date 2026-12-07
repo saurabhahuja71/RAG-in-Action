@@ -79,35 +79,35 @@ Here is the pictorial view of the HR policy RAG application we are building:
 
 ```mermaid
 flowchart TB
-    subgraph INDEX[Offline indexing: prepare the knowledge base]
-        DOCS[HR policies<br/>TXT / PDF / DOCX] --> LOAD[Document loaders]
-        LOAD --> SPLIT[Text splitter<br/>overlapping chunks]
-        SPLIT --> EMBED[Embedding model]
-        EMBED --> STORE[(Chroma vector store)]
-        SPLIT -. store original text + source .-> STORE
+    subgraph BUILD["1. Build the knowledge base - once per document update"]
+        direction LR
+        DOCS[1. Policy files<br/>TXT / PDF / DOCX] --> LOAD[2. Load text]
+        LOAD --> SPLIT[3. Split into chunks]
+        SPLIT --> EMBED[4. Create embeddings]
+        EMBED --> STORE[(5. Chroma vector store)]
     end
 
-    subgraph QUERY[Online question answering]
-        QUESTION[Employee question] --> QEMBED[Question embedding]
-        QEMBED --> SEARCH[Retriever]
-        SEARCH --> CONTEXT[Relevant policy chunks]
-        QUESTION --> PROMPT[Prompt template]
-        CONTEXT --> PROMPT
-        PROMPT --> MODEL[LLM]
-        MODEL --> ANSWER[Grounded answer<br/>and citations]
+    subgraph ASK["2. Answer a question - for every employee question"]
+        direction LR
+        QUESTION[6. Employee question] --> SEARCH[7. Find similar chunks]
+        SEARCH --> CONTEXT[8. Retrieved context]
+        CONTEXT --> PROMPT[9. Build prompt]
+        QUESTION --> PROMPT
+        PROMPT --> MODEL[10. LLM]
+        MODEL --> OUT[11. Answer + sources]
     end
 
     STORE --> SEARCH
 
-    classDef input fill:#e8f1ff,stroke:#356ae6,color:#111;
+    classDef source fill:#e8f1ff,stroke:#356ae6,color:#111;
     classDef step fill:#eaf7ea,stroke:#2e8b57,color:#111;
     classDef output fill:#fff4d6,stroke:#c58a00,color:#111;
-    class DOCS,QUESTION,CONTEXT input;
-    class LOAD,SPLIT,EMBED,STORE,QEMBED,SEARCH,PROMPT,MODEL step;
-    class ANSWER output;
+    class DOCS,QUESTION,CONTEXT source;
+    class LOAD,SPLIT,EMBED,STORE,SEARCH,PROMPT,MODEL step;
+    class OUT output;
 ```
 
-The top section runs when documents are added or updated. The bottom section runs for every employee question. Day 1 builds the top indexing section and tests the retriever; Day 2 connects the retrieved context to the prompt and LLM; Day 3 improves retrieval, adds citations and evaluation, and exposes the flow through FastAPI.
+Read from left to right inside each lane. The top lane runs when documents are added or updated. The bottom lane runs for every employee question. Day 1 builds the top lane and tests retrieval; Day 2 completes the prompt and LLM flow; Day 3 improves retrieval, adds citations and evaluation, and exposes the flow through FastAPI.
 
 RAG has two stages:
 

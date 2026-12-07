@@ -101,34 +101,39 @@ RAG is a pattern that retrieves relevant information from an external knowledge 
 The complete flow is:
 
 ```mermaid
-flowchart LR
-    A[HR policy documents<br/>TXT, PDF, DOCX] --> B[Load and extract text]
-    B --> C[Split into chunks]
-    C --> D[Create embeddings]
-    D --> E[(Vector database<br/>chunks + vectors + metadata)]
+flowchart TB
+    subgraph BUILD["1. Build the knowledge base - done when documents change"]
+        direction LR
+        D1[1. Policy files<br/>TXT / PDF / DOCX] --> D2[2. Load text]
+        D2 --> D3[3. Split into chunks]
+        D3 --> D4[4. Create embeddings]
+        D4 --> DB[(5. Vector database)]
+    end
 
-    U[Employee question] --> Q[Embed question]
-    Q --> R[Retriever<br/>similarity / MMR / filters]
-    E --> R
-    R --> X[Relevant document chunks]
-    X --> P[Prompt template<br/>question + context + rules]
-    U --> P
-    P --> L[LLM]
-    L --> O[Answer with source citations]
-    O --> V[Evaluate groundedness<br/>and relevance]
+    subgraph ANSWER["2. Answer a question - done for every question"]
+        direction LR
+        Q1[6. Employee question] --> Q2[7. Find similar chunks]
+        Q2 --> Q3[8. Retrieved context]
+        Q3 --> P[9. Build prompt]
+        Q1 --> P
+        P --> L[10. LLM]
+        L --> O[11. Answer + sources]
+    end
 
-    classDef data fill:#e8f1ff,stroke:#356ae6,color:#111;
-    classDef process fill:#eaf7ea,stroke:#2e8b57,color:#111;
-    classDef result fill:#fff4d6,stroke:#c58a00,color:#111;
-    class A,E,U,X data;
-    class B,C,D,Q,R,P,L,V process;
-    class O result;
+    DB --> Q2
+
+    classDef source fill:#e8f1ff,stroke:#356ae6,color:#111;
+    classDef step fill:#eaf7ea,stroke:#2e8b57,color:#111;
+    classDef answer fill:#fff4d6,stroke:#c58a00,color:#111;
+    class D1,Q1,Q3 source;
+    class D2,D3,D4,DB,Q2,P,L step;
+    class O answer;
 ```
 
-The diagram has two paths that meet at retrieval:
+Read the diagram from left to right inside each lane:
 
-- **Indexing path:** documents are loaded, chunked, embedded, and stored before a question is asked.
-- **Question path:** the employee's question is embedded, matched against the vector database, and combined with the retrieved chunks in the LLM prompt.
+- **Build lane:** documents are loaded, chunked, embedded, and stored before a question is asked.
+- **Answer lane:** the question searches the vector database, the retrieved context is added to the prompt, and the LLM produces the answer.
 
 The LLM does not search the documents directly. The retriever selects the context first; the LLM then generates an answer from the question, instructions, and selected context.
 
