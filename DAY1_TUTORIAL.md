@@ -73,7 +73,41 @@ user question → question embedding → similarity search → relevant chunks
                                              context + question → LLM answer
 ```
 
-### RAG application flow
+### General RAG stages
+
+Before looking at our HR example, learn the general stages that appear in most RAG systems:
+
+```mermaid
+flowchart LR
+    S[1. Knowledge sources] --> I[2. Ingest and clean]
+    I --> C[3. Chunk content]
+    C --> E[4. Embed and index]
+    E --> R[5. Retrieve relevant context]
+    R --> A[6. Augment the prompt]
+    A --> G[7. Generate an answer]
+    G --> T[8. Evaluate and improve]
+    T -. improve sources,<br/>chunks, or retrieval .-> I
+
+    classDef source fill:#e8f1ff,stroke:#356ae6,color:#111;
+    classDef process fill:#eaf7ea,stroke:#2e8b57,color:#111;
+    classDef result fill:#fff4d6,stroke:#c58a00,color:#111;
+    class S source;
+    class I,C,E,R,A process;
+    class G,T result;
+```
+
+The first four stages prepare a searchable knowledge base. The next three use that knowledge to answer a question. The final stage evaluates the result and feeds improvements back into the pipeline.
+
+1. **Knowledge sources:** trusted PDFs, Word files, web pages, databases, or other source material.
+2. **Ingest and clean:** load the sources, extract text, remove unusable content, and preserve metadata.
+3. **Chunk content:** divide long text into meaningful, searchable sections.
+4. **Embed and index:** convert chunks into vectors and store them with their original text and metadata.
+5. **Retrieve relevant context:** search the index using the user's question.
+6. **Augment the prompt:** combine the question, retrieved context, and application instructions.
+7. **Generate an answer:** ask the LLM to answer using the supplied context.
+8. **Evaluate and improve:** check relevance, groundedness, completeness, citations, latency, and cost.
+
+### RAG application flow for this project
 
 Here is the pictorial view of the HR policy RAG application we are building:
 

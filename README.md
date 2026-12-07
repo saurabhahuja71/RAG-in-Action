@@ -100,6 +100,33 @@ RAG is a pattern that retrieves relevant information from an external knowledge 
 
 The complete flow is:
 
+### General RAG lifecycle
+
+This is the framework that applies to any RAG application, regardless of the document type, embedding model, vector database, or LLM:
+
+```mermaid
+flowchart LR
+    S[1. Knowledge sources] --> I[2. Ingest and clean]
+    I --> C[3. Chunk content]
+    C --> E[4. Embed and index]
+    E --> R[5. Retrieve relevant context]
+    R --> A[6. Augment the prompt]
+    A --> G[7. Generate an answer]
+    G --> T[8. Evaluate and improve]
+    T -. improve sources,<br/>chunks, or retrieval .-> I
+
+    classDef source fill:#e8f1ff,stroke:#356ae6,color:#111;
+    classDef process fill:#eaf7ea,stroke:#2e8b57,color:#111;
+    classDef result fill:#fff4d6,stroke:#c58a00,color:#111;
+    class S source;
+    class I,C,E,R,A process;
+    class G,T result;
+```
+
+The first four stages prepare the searchable knowledge base. The last four stages happen when a user asks a question, followed by evaluation and improvement. The feedback arrow is important: a RAG system is improved by measuring failures and then adjusting the source data, chunking, indexing, retrieval, prompts, or model.
+
+### RAG application flow for this project
+
 ```mermaid
 flowchart TB
     subgraph BUILD["1. Build the knowledge base - done when documents change"]
