@@ -179,7 +179,43 @@ If a question is answered incorrectly, inspect the retrieved chunks before
 changing the LLM prompt. The problem may be a missing document, poor boundary,
 overly small chunk, insufficient overlap, or unsuitable retrieval setting.
 
-## 8. Exercises
+## 8. Store embeddings in Chroma
+
+The next example connects chunking and embeddings to a persistent vector
+database. Run:
+
+```bash
+python chunking_vector_db.py
+```
+
+Open [chunking_vector_db.py](chunking_vector_db.py). For every text document it:
+
+1. creates 300-character chunks with 50-character overlap;
+2. generates 384-dimensional `all-MiniLM-L6-v2` embeddings;
+3. stores the chunk text, embedding, and source metadata in Chroma; and
+4. prints each chunk and its embedding for inspection.
+
+The database is persisted locally in `chroma_hr_db/`. It is intentionally a
+generated artifact and should not be committed. The collection stores readable
+documents alongside vectors so later retrieval can return context for the LLM.
+The metadata records the source filename and chunk number, which will support
+source display and debugging in the next part of Day 2.
+
+The script uses deterministic IDs such as `leave_policy.txt_chunk_1`. If you run
+it again against an existing collection, Chroma may reject IDs that already
+exist. For a clean experiment, remove the local `chroma_hr_db/` directory and
+run the script again, or change the collection/ID strategy when building an
+update pipeline.
+
+After indexing, the data flow is:
+
+```text
+policy files → chunks → SentenceTransformer → Chroma collection
+                                               ↓
+                                      future similarity search
+```
+
+## 9. Exercises
 
 Try these changes one at a time:
 
@@ -194,7 +230,7 @@ For every experiment, record what improved and what became worse. A larger chunk
 can improve context while reducing retrieval precision; a smaller chunk can
 improve precision while losing a qualification stated nearby.
 
-## 9. Day 2 checkpoint
+## 10. Day 2 checkpoint
 
 You are ready for the next Day 2 section when you can:
 

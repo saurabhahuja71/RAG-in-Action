@@ -103,7 +103,8 @@ Tutorial: [DAY2_TUTORIAL.md](DAY2_TUTORIAL.md)
 
 The Day 2 chunking examples are [chunking.py](chunking.py),
 [chunking_headers.py](chunking_headers.py), and
-[chunking_token.py](chunking_token.py).
+[chunking_token.py](chunking_token.py). The vector database example is
+[chunking_vector_db.py](chunking_vector_db.py).
 
 ### Day 3 — Advanced RAG and deployment
 
@@ -119,6 +120,8 @@ Planned: Top-K tuning, similarity search versus MMR, metadata filtering, convers
 ├── chunking.py            # Introductory text chunking exercise
 ├── chunking_headers.py    # Chunk documents by Markdown-style headers
 ├── chunking_token.py      # Chunk documents by token count
+├── chunking_vector.py     # Generate local embeddings for chunks
+├── chunking_vector_db.py  # Store chunks and embeddings in Chroma
 ├── hr_agent.py            # Early LLM-only HR assistant example
 ├── hr_agent_memory.py     # Early conversation-memory example
 └── hr_agent_db_memory.py  # Early SQLite-backed conversation example
