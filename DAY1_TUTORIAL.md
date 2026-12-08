@@ -95,22 +95,15 @@ user question → question embedding → similarity search → relevant chunks
 Before looking at our HR example, learn the general stages that appear in most RAG systems:
 
 ```mermaid
-flowchart LR
-    S[1. Knowledge sources] --> I[2. Ingest and clean]
-    I --> C[3. Chunk content]
-    C --> E[4. Embed and index]
-    E --> R[5. Retrieve relevant context]
-    R --> A[6. Augment the prompt]
-    A --> G[7. Generate an answer]
-    G --> T[8. Evaluate and improve]
-    T -. improve sources,<br/>chunks, or retrieval .-> I
-
-    classDef source fill:#e8f1ff,stroke:#356ae6,color:#111;
-    classDef process fill:#eaf7ea,stroke:#2e8b57,color:#111;
-    classDef result fill:#fff4d6,stroke:#c58a00,color:#111;
-    class S source;
-    class I,C,E,R,A process;
-    class G,T result;
+flowchart TB
+    S[Knowledge sources] --> I[Load and clean]
+    I --> C[Create chunks]
+    C --> E[Create embeddings]
+    E --> R[Retrieve context]
+    R --> A[Build prompt]
+    A --> G[Generate answer]
+    G --> T[Evaluate and improve]
+    T -. improve .-> I
 ```
 
 The first four stages prepare a searchable knowledge base. The next three use that knowledge to answer a question. The final stage evaluates the result and feeds improvements back into the pipeline.
@@ -130,32 +123,17 @@ Here is the pictorial view of the HR policy RAG application we are building:
 
 ```mermaid
 flowchart TB
-    subgraph BUILD["1. Build the knowledge base - once per document update"]
-        direction LR
-        DOCS[1. Policy files<br/>TXT / PDF / DOCX] --> LOAD[2. Load text]
-        LOAD --> SPLIT[3. Split into chunks]
-        SPLIT --> EMBED[4. Create embeddings]
-        EMBED --> STORE[(5. Chroma vector store)]
-    end
-
-    subgraph ASK["2. Answer a question - for every employee question"]
-        direction LR
-        QUESTION[6. Employee question] --> SEARCH[7. Find similar chunks]
-        SEARCH --> CONTEXT[8. Retrieved context]
-        CONTEXT --> PROMPT[9. Build prompt]
-        QUESTION --> PROMPT
-        PROMPT --> MODEL[10. LLM]
-        MODEL --> OUT[11. Answer + sources]
-    end
-
-    STORE --> SEARCH
-
-    classDef source fill:#e8f1ff,stroke:#356ae6,color:#111;
-    classDef step fill:#eaf7ea,stroke:#2e8b57,color:#111;
-    classDef output fill:#fff4d6,stroke:#c58a00,color:#111;
-    class DOCS,QUESTION,CONTEXT source;
-    class LOAD,SPLIT,EMBED,STORE,SEARCH,PROMPT,MODEL step;
-    class OUT output;
+    D[Policy files] --> L[Load text]
+    L --> C[Create chunks]
+    C --> E[Create embeddings]
+    E --> V[Chroma vector store]
+    Q[Employee question] --> R[Retrieve similar chunks]
+    V --> R
+    R --> X[Retrieved context]
+    X --> P[Build prompt]
+    Q --> P
+    P --> M[LLM]
+    M --> O[Answer and sources]
 ```
 
 Read from left to right inside each lane. The top lane runs when documents are added or updated. The bottom lane runs for every employee question. Day 1 builds the top lane and tests retrieval; Day 2 completes the prompt and LLM flow; Day 3 improves retrieval, adds citations and evaluation, and exposes the flow through FastAPI.

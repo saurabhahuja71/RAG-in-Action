@@ -215,7 +215,110 @@ policy files → chunks → SentenceTransformer → Chroma collection
                                       future similarity search
 ```
 
-## 9. Exercises
++## 9. Connect the agent to the RAG retriever
+
+The completed Day 2 flow is implemented by two files:
+
+- [agent.py](agent.py) is the conversational application. It sends the
+  employee's question to Ollama, exposes `get_leave_policy` as a tool, and asks
+  the model for a final answer after the tool returns policy context.
+- [rag.py](rag.py) is the retrieval component. It chunks
+  `documents/leave_policy.txt`, creates local embeddings, stores them in
+  Chroma, and returns the closest policy chunk for a question.
+
+### Integration diagram
+
+```mermaid
+flowchart TB
+    Q[Employee question]
+    A[agent.py]
+    L1[Ollama: decide to use tool]
+    R[rag.py: find policy text]
+    C[Chroma: return closest chunk]
+    L2[Ollama: write final answer]
+    O[HR answer]
+
+    Q --> A --> L1 --> R --> C --> L2 --> O
+```
+
+Read the diagram from top to bottom:
+
+1. `agent.py` receives the employee question.
+2. Ollama decides that the leave-policy tool is needed.
+3. `rag.py` asks Chroma for the closest policy chunk.
+4. Ollama uses that chunk to write the final answer.
+
+The embedding model runs inside `rag.py` while it searches Chroma. The language
+model does not search the policy file directly.
+
+### Run the integrated application
+
+Start from the repository root with the virtual environment active:
+
+```bash
+source .venv/bin/activate
+OLLAMA_HOST=127.0.0.1:11435 python agent.py
+```
+
+On Windows PowerShell, use:
+
+```powershell
+$env:OLLAMA_HOST = "127.0.0.1:11435"
+python agent.py
+```
+
+Ask a policy question and type `exit`, `bye`, or `quit` to stop:
+
+```text
+Employee:tell me sick leave policy
+```
+
+The first retrieval can take longer because `SentenceTransformer` loads the
+embedding model and `rag.py` creates the local `chroma_db1/` database. Later
+questions reuse the persisted collection.
+
+### What happens during one question
+
+`agent.py` first invokes `llm_with_tools`. For a leave question, the response
+contains a tool call rather than final answer text:
+
+```text
+tool name get_leave_policy
+tool args {'question': 'sick leave policy'}
+```
+
+The tool calls `retrieve_leave_policy(question)` in `rag.py`. On the first run,
+`initialize_rag()` creates chunks and embeddings and adds them to the
+`leave_policy_semantic` Chroma collection. It then embeds the question and runs
+a nearest-neighbor query with `n_results=1`.
+
+The result is placed in a `ToolMessage`, after which `agent.py` invokes Ollama
+a second time. The final response should be based on the retrieved text, for
+example:
+
+```text
+Employees are entitled to 10 sick leaves per year.
+Medical documentation may be required for extended sick leave.
+```
+
+This gives us four separate verification points:
+
+| Layer | Evidence |
+| --- | --- |
+| Agent decision | Ollama returned the `get_leave_policy` tool call |
+| Retrieval | `RAG result` printed the matching policy chunk |
+| Generation | Ollama returned the final HR assistant response |
+| User interface | The answer appeared after the `Employee:` prompt |
+
+### Why adjacent policy text can appear
+
+The current splitter uses 300-character chunks with 50-character overlap. A
+single retrieved chunk can contain the end of Sick Leave and the beginning of
+Earned Leave. That is expected retrieval behavior, but it is a useful signal for
+the next experiment: use heading-aware splitting or smaller, semantically
+structured chunks when the answer should contain only one policy section.
+
+## 10. Exercises
 
 Try these changes one at a time:
 
@@ -230,7 +333,7 @@ For every experiment, record what improved and what became worse. A larger chunk
 can improve context while reducing retrieval precision; a smaller chunk can
 improve precision while losing a qualification stated nearby.
 
-## 10. Day 2 checkpoint
+## 11. Day 2 checkpoint
 
 You are ready for the next Day 2 section when you can:
 
@@ -238,7 +341,12 @@ You are ready for the next Day 2 section when you can:
 - describe why overlap is used;
 - select a strategy for a structured policy document;
 - preserve source and section information for later citations; and
-- inspect retrieved text before blaming the language model.
+- inspect retrieved text before blaming the language model;
+- explain the tool-call round trip between `agent.py`, `rag.py`, Chroma, and
+  Ollama; and
+- distinguish a successful model response from successful retrieval and a
+  confirmed grounded answer.
 
-The next section of Day 2 will build a retriever, place retrieved chunks in a
-prompt template, and use Ollama to generate a grounded answer.
+The next Day 2 improvement is to return cleaner, section-aware chunks and add
+source names to the final answer. Day 3 will tune retrieval, add evaluation,
+and expose the pipeline through an API.

@@ -104,7 +104,8 @@ Tutorial: [DAY2_TUTORIAL.md](DAY2_TUTORIAL.md)
 The Day 2 chunking examples are [chunking.py](chunking.py),
 [chunking_headers.py](chunking_headers.py), and
 [chunking_token.py](chunking_token.py). The vector database example is
-[chunking_vector_db.py](chunking_vector_db.py).
+[chunking_vector_db.py](chunking_vector_db.py). The integrated application is
+[agent.py](agent.py), with retrieval in [rag.py](rag.py).
 
 ### Day 3 — Advanced RAG and deployment
 
@@ -122,6 +123,8 @@ Planned: Top-K tuning, similarity search versus MMR, metadata filtering, convers
 ├── chunking_token.py      # Chunk documents by token count
 ├── chunking_vector.py     # Generate local embeddings for chunks
 ├── chunking_vector_db.py  # Store chunks and embeddings in Chroma
+├── agent.py               # Tool-calling HR assistant
+├── rag.py                 # Leave-policy chunking and retrieval
 ├── hr_agent.py            # Early LLM-only HR assistant example
 ├── hr_agent_memory.py     # Early conversation-memory example
 └── hr_agent_db_memory.py  # Early SQLite-backed conversation example
@@ -144,22 +147,15 @@ The complete flow is:
 This is the framework that applies to any RAG application, regardless of the document type, embedding model, vector database, or LLM:
 
 ```mermaid
-flowchart LR
-    S[1. Knowledge sources] --> I[2. Ingest and clean]
-    I --> C[3. Chunk content]
-    C --> E[4. Embed and index]
-    E --> R[5. Retrieve relevant context]
-    R --> A[6. Augment the prompt]
-    A --> G[7. Generate an answer]
-    G --> T[8. Evaluate and improve]
-    T -. improve sources,<br/>chunks, or retrieval .-> I
-
-    classDef source fill:#e8f1ff,stroke:#356ae6,color:#111;
-    classDef process fill:#eaf7ea,stroke:#2e8b57,color:#111;
-    classDef result fill:#fff4d6,stroke:#c58a00,color:#111;
-    class S source;
-    class I,C,E,R,A process;
-    class G,T result;
+flowchart TB
+    S[Knowledge sources] --> I[Load and clean]
+    I --> C[Create chunks]
+    C --> E[Create embeddings]
+    E --> R[Retrieve context]
+    R --> A[Build prompt]
+    A --> G[Generate answer]
+    G --> T[Evaluate and improve]
+    T -. improve .-> I
 ```
 
 The first four stages prepare the searchable knowledge base. The last four stages happen when a user asks a question, followed by evaluation and improvement. The feedback arrow is important: a RAG system is improved by measuring failures and then adjusting the source data, chunking, indexing, retrieval, prompts, or model.
@@ -168,32 +164,17 @@ The first four stages prepare the searchable knowledge base. The last four stage
 
 ```mermaid
 flowchart TB
-    subgraph BUILD["1. Build the knowledge base - done when documents change"]
-        direction LR
-        D1[1. Policy files<br/>TXT / PDF / DOCX] --> D2[2. Load text]
-        D2 --> D3[3. Split into chunks]
-        D3 --> D4[4. Create embeddings]
-        D4 --> DB[(5. Vector database)]
-    end
-
-    subgraph ANSWER["2. Answer a question - done for every question"]
-        direction LR
-        Q1[6. Employee question] --> Q2[7. Find similar chunks]
-        Q2 --> Q3[8. Retrieved context]
-        Q3 --> P[9. Build prompt]
-        Q1 --> P
-        P --> L[10. LLM]
-        L --> O[11. Answer + sources]
-    end
-
-    DB --> Q2
-
-    classDef source fill:#e8f1ff,stroke:#356ae6,color:#111;
-    classDef step fill:#eaf7ea,stroke:#2e8b57,color:#111;
-    classDef answer fill:#fff4d6,stroke:#c58a00,color:#111;
-    class D1,Q1,Q3 source;
-    class D2,D3,D4,DB,Q2,P,L step;
-    class O answer;
+    D[Policy files] --> L[Load text]
+    L --> C[Create chunks]
+    C --> E[Create embeddings]
+    E --> V[Vector database]
+    Q[Employee question] --> R[Retrieve similar chunks]
+    V --> R
+    R --> X[Retrieved context]
+    X --> P[Build prompt]
+    Q --> P
+    P --> M[LLM]
+    M --> O[Answer and sources]
 ```
 
 Read the diagram from left to right inside each lane:
