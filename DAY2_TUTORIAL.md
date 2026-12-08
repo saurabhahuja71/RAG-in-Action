@@ -36,6 +36,19 @@ the first chunking exercises. Ollama is required later when Day 2 adds answer
 generation; use the configured `OLLAMA_HOST` and `qwen3:8b` model from the
 README.
 
+The embedding model shown in the Day 2 screenshot is a Python
+`sentence-transformers` model. Do not try to install it with `ollama pull`:
+
+```python
+from sentence_transformers import SentenceTransformer
+
+embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
+```
+
+`all-MiniLM-L6-v2` is downloaded from Hugging Face when Python first loads it
+and produces 384-dimensional embeddings. `ollama pull` is only for Ollama model
+names, such as the `qwen3:8b` language model used to generate answers.
+
 ## 2. Why chunk documents?
 
 Embedding an entire long document as one vector makes it difficult to retrieve a
