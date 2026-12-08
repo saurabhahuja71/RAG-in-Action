@@ -225,9 +225,7 @@ From the repository root, create a virtual environment and install the packages:
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install langchain-community langchain-text-splitters \
-    langchain-huggingface langchain-chroma chromadb pypdf python-docx \
-    sentence-transformers
+python -m pip install -r requirements.txt
 ```
 
 The existing `documents/` directory contains text files. You can add `.pdf` and `.docx` files later to exercise the other loaders.

@@ -1,0 +1,10 @@
+langchain-community
+langchain-ollama
+langchain-text-splitters
+langchain-huggingface
+langchain-chroma
+chromadb
+pypdf
+python-docx
+sentence-transformers
+tiktoken

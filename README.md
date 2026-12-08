@@ -52,7 +52,7 @@ By completing this learning path, you will be able to:
 
 ## Quick start
 
-Clone the repository, create an isolated environment, and install the Day 1 dependencies:
+Clone the repository, create an isolated environment, and install the project dependencies:
 
 ```bash
 git clone <repository-url>
@@ -60,9 +60,7 @@ cd RAG-Agent-Training
 python -m venv .venv
 source .venv/bin/activate       # Windows: .venv\Scripts\activate
 python -m pip install --upgrade pip
-python -m pip install langchain-community langchain-text-splitters \
-    langchain-huggingface langchain-chroma chromadb pypdf python-docx \
-    sentence-transformers
+python -m pip install -r requirements.txt
 ```
 
 With Ollama still running, the introductory agent can be started with:
@@ -96,9 +94,14 @@ The existing [chunking.py](chunking.py) script is the repository's starting chun
 
 **Day 1 completion standard:** you should be able to load the sample policy files, create chunks with source metadata, store their embeddings in Chroma, and inspect the top results for a natural-language question.
 
-### Day 2 — Building a RAG application
+### Day 2 — Chunking and building a RAG application
 
-Planned: retrievers, prompt templates, an LLM, and a simple RAG question-answering chain.
+In progress: compare character-, heading-, and token-based chunking before adding
+retrievers, prompt templates, an LLM, and a simple RAG question-answering chain.
+
+The Day 2 chunking examples are [chunking.py](chunking.py),
+[chunking_headers.py](chunking_headers.py), and
+[chunking_token.py](chunking_token.py).
 
 ### Day 3 — Advanced RAG and deployment
 
@@ -111,6 +114,8 @@ Planned: Top-K tuning, similarity search versus MMR, metadata filtering, convers
 ├── documents/             # Sample HR policy files used by the lessons
 ├── DAY1_TUTORIAL.md       # Completed Day 1 lesson and indexing lab
 ├── chunking.py            # Introductory text chunking exercise
+├── chunking_headers.py    # Chunk documents by Markdown-style headers
+├── chunking_token.py      # Chunk documents by token count
 ├── hr_agent.py            # Early LLM-only HR assistant example
 ├── hr_agent_memory.py     # Early conversation-memory example
 └── hr_agent_db_memory.py  # Early SQLite-backed conversation example
@@ -203,7 +208,7 @@ The course covers the lifecycle in three stages of learning:
 | Stage | Main topics | Status |
 | --- | --- | --- |
 | Day 1 | LLMs and system prompts; conversation memory; RAG definition and architecture; document loading; text extraction; chunking; embeddings; vector storage; retrieval inspection | Completed |
-| Day 2 | LangChain document objects; retrievers; Top-K; prompt templates; context augmentation; LLM generation; simple RAG chain; query testing | Planned |
+| Day 2 | Character, heading, and token chunking; LangChain document objects; retrievers; Top-K; prompt templates; context augmentation; LLM generation; simple RAG chain; query testing | In progress |
 | Day 3 | Similarity search versus MMR; metadata filtering; conversation memory; source citations; evaluation; FastAPI REST API; Postman; end-to-end project | Planned |
 
 ### Day 1 outcome
@@ -212,7 +217,7 @@ Build a local searchable index from the sample HR policies and understand why cl
 
 ### Day 2 outcome
 
-Build a command-line RAG assistant that retrieves policy chunks and uses them as context when generating answers.
+Compare chunking strategies, then build a command-line RAG assistant that retrieves policy chunks and uses them as context when generating answers.
 
 ### Day 3 outcome
 
