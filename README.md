@@ -99,6 +99,8 @@ The existing [chunking.py](chunking.py) script is the repository's starting chun
 In progress: compare character-, heading-, and token-based chunking before adding
 retrievers, prompt templates, an LLM, and a simple RAG question-answering chain.
 
+Tutorial: [DAY2_TUTORIAL.md](DAY2_TUTORIAL.md)
+
 The Day 2 chunking examples are [chunking.py](chunking.py),
 [chunking_headers.py](chunking_headers.py), and
 [chunking_token.py](chunking_token.py).
@@ -113,6 +115,7 @@ Planned: Top-K tuning, similarity search versus MMR, metadata filtering, convers
 .
 ├── documents/             # Sample HR policy files used by the lessons
 ├── DAY1_TUTORIAL.md       # Completed Day 1 lesson and indexing lab
+├── DAY2_TUTORIAL.md       # Day 2 chunking lesson
 ├── chunking.py            # Introductory text chunking exercise
 ├── chunking_headers.py    # Chunk documents by Markdown-style headers
 ├── chunking_token.py      # Chunk documents by token count
