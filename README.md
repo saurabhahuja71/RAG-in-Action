@@ -123,6 +123,7 @@ Planned: Top-K tuning, similarity search versus MMR, metadata filtering, convers
 ├── chunking_token.py      # Chunk documents by token count
 ├── chunking_vector.py     # Generate local embeddings for chunks
 ├── chunking_vector_db.py  # Store chunks and embeddings in Chroma
+├── chunking_incremental.py # Hash-based incremental chunk indexing
 ├── agent.py               # Tool-calling HR assistant
 ├── rag.py                 # Leave-policy chunking and retrieval
 ├── hr_agent.py            # Early LLM-only HR assistant example

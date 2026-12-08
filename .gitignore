@@ -3,4 +3,5 @@ __pycache__/
 *.py[cod]
 chroma_hr_db/
 chroma_db1/
+chroma_incremental_db/
 .chroma/

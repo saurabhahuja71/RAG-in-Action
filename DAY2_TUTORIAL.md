@@ -215,7 +215,42 @@ policy files → chunks → SentenceTransformer → Chroma collection
                                       future similarity search
 ```
 
-+## 9. Connect the agent to the RAG retriever
+## 9. Save only changed chunks with hashes
+
+The screenshot also shows an incremental indexing pattern. Instead of embedding
+every chunk on every run, [chunking_incremental.py](chunking_incremental.py) uses
+Python's standard-library `hashlib`:
+
+```bash
+python chunking_incremental.py
+```
+
+For each chunk, the script:
+
+1. calculates a stable SHA-256 hash from the chunk text;
+2. stores the source, chunk position, and hash as Chroma metadata;
+3. uses the source, position, and hash to create the chunk ID;
+4. skips the chunk when its previous hash is unchanged; and
+5. deletes and re-embeds only changed or newly added chunks.
+
+If a document changes, unchanged chunks keep their existing embeddings. A changed
+chunk receives a new hash-based ID, while removed chunks are deleted from the
+collection. This reduces unnecessary embedding work and gives the index a clear
+record of which content version produced each vector.
+
+The important idea is:
+
+```text
+same chunk text    → same hash → skip embedding
+changed chunk text → new hash  → embed and store again
+```
+
+The incremental database is saved in `chroma_incremental_db/`, which is a local
+generated artifact and is ignored by Git. Run the script once, edit one policy
+paragraph, and run it again. The output should report unchanged chunks as
+`skipped` and reprocess only the changed chunk.
+
+## 10. Connect the agent to the RAG retriever
 
 The completed Day 2 flow is implemented by two files:
 
@@ -318,7 +353,7 @@ Earned Leave. That is expected retrieval behavior, but it is a useful signal for
 the next experiment: use heading-aware splitting or smaller, semantically
 structured chunks when the answer should contain only one policy section.
 
-## 10. Exercises
+## 11. Exercises
 
 Try these changes one at a time:
 
@@ -333,7 +368,7 @@ For every experiment, record what improved and what became worse. A larger chunk
 can improve context while reducing retrieval precision; a smaller chunk can
 improve precision while losing a qualification stated nearby.
 
-## 11. Day 2 checkpoint
+## 12. Day 2 checkpoint
 
 You are ready for the next Day 2 section when you can:
 
