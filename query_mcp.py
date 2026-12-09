@@ -11,6 +11,19 @@ from langchain_mcp_adapters.client import MultiServerMCPClient
 BASE_DIR = Path(__file__).parent
 
 
+def display_tool_result(result) -> str:
+    """Convert MCP content blocks into readable terminal text."""
+    if isinstance(result, list):
+        text_blocks = [
+            block.get("text", str(block))
+            for block in result
+            if isinstance(block, dict)
+        ]
+        if text_blocks:
+            return "\n".join(text_blocks)
+    return str(result)
+
+
 def build_mcp_client() -> MultiServerMCPClient:
     """Configure mcp_server.py as a local stdio MCP server."""
     return MultiServerMCPClient(
@@ -35,7 +48,7 @@ async def query_weather(city: str) -> None:
     )
     result = await weather_tool.ainvoke({"city": city})
     print(f"Weather for {city}:")
-    print(result)
+    print(display_tool_result(result))
 
 
 def main() -> None:

@@ -392,8 +392,16 @@ Expected shape of the output:
 ```text
 MCP tools: get_weather
 Weather for Bengaluru:
-[{... "text": "Bengaluru: temperature ..."}]
+City: Bengaluru
+Temperature: 29.0 °C
+Feels like: 30.1 °C
+Humidity: 26%
+Wind speed: 8.4 km/h
+Weather code: 1
 ```
+
+The numerical weather values change as the live forecast changes; the example
+shows the output shape, not a fixed forecast.
 
 This is the smallest MCP test: `query_mcp.py` starts `mcp_server.py`, performs
 the MCP tool call, receives the result, and exits. Use `agent_mcp.py` only when

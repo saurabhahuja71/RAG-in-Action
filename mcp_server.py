@@ -27,18 +27,25 @@ def get_weather(city: str) -> str:
             params={
                 "latitude": location["latitude"],
                 "longitude": location["longitude"],
-                "current": "temperature_2m,relative_humidity_2m,weather_code",
+                "current": (
+                    "temperature_2m,relative_humidity_2m,apparent_temperature,"
+                    "weather_code,wind_speed_10m"
+                ),
                 "timezone": "auto",
             },
             timeout=10,
         )
         weather_response.raise_for_status()
         current = weather_response.json().get("current", {})
-        return (
-            f"{location.get('name', city)}: temperature "
-            f"{current.get('temperature_2m')} "
-            f"{current.get('temperature_2m_unit', '°C')}, relative humidity "
-            f"{current.get('relative_humidity_2m')}%"
+        return "\n".join(
+            [
+                f"City: {location.get('name', city)}",
+                f"Temperature: {current.get('temperature_2m')} °C",
+                f"Feels like: {current.get('apparent_temperature')} °C",
+                f"Humidity: {current.get('relative_humidity_2m')}%",
+                f"Wind speed: {current.get('wind_speed_10m')} km/h",
+                f"Weather code: {current.get('weather_code')}",
+            ]
         )
     except requests.RequestException as exc:
         return f"Weather service unavailable: {exc}"

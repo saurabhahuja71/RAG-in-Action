@@ -111,7 +111,7 @@ The Day 2 chunking examples are [chunking.py](chunking.py),
 
 ### Day 3 — Tool-calling agents and multi-source RAG
 
-**Status:** in progress
+**Status:** completed
 
 Tutorial: [DAY3_TUTORIAL.md](DAY3_TUTORIAL.md)
 
@@ -216,7 +216,7 @@ The course covers the lifecycle in three stages of learning:
 | --- | --- | --- |
 | Day 1 | LLMs and system prompts; conversation memory; RAG definition and architecture; document loading; text extraction; chunking; embeddings; vector storage; retrieval inspection | Completed |
 | Day 2 | Character, heading, and token chunking; LangChain document objects; retrievers; Top-K; prompt templates; context augmentation; LLM generation; simple RAG chain; query testing | Completed |
-| Day 3 | Tool-calling agents; multi-source RAG; leave and PDF policy tools; MCP weather server; tool-call messages; unsupported-question routing; retrieval tracing | In progress |
+| Day 3 | Tool-calling agents; multi-source RAG; leave and PDF policy tools; MCP weather server; tool-call messages; unsupported-question routing; retrieval tracing | Completed |
 
 ### Day 1 outcome
 

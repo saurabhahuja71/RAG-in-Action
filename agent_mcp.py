@@ -15,6 +15,19 @@ from rag_pdf import retrieve_expense_policy
 
 BASE_DIR = Path(__file__).parent
 
+
+def display_tool_result(result) -> str:
+    """Convert MCP content blocks into readable text for the model and user."""
+    if isinstance(result, list):
+        text_blocks = [
+            block.get("text", str(block))
+            for block in result
+            if isinstance(block, dict)
+        ]
+        if text_blocks:
+            return "\n".join(text_blocks)
+    return str(result)
+
 llm = ChatOllama(
     model="qwen3:8b",
     temperature=0,
@@ -42,7 +55,7 @@ def build_mcp_client() -> MultiServerMCPClient:
             "weather": {
                 "transport": "stdio",
                 "command": sys.executable,
-                "args": [str(BASE_DIR / "mcp_server.py")],
+                "args": ["-u", str(BASE_DIR / "mcp_server.py")],
             }
         }
     )
@@ -65,7 +78,9 @@ async def ask_agent(question: str, messages: list, tools: list) -> str:
         selected_tool = tool_dictionary[tool_call["name"]]
         print("tool name", tool_call["name"])
         print("tool args", tool_call["args"])
-        tool_result = await selected_tool.ainvoke(tool_call["args"])
+        tool_result = display_tool_result(
+            await selected_tool.ainvoke(tool_call["args"])
+        )
         print("tool result", tool_result)
         messages.append(
             ToolMessage(content=str(tool_result), tool_call_id=tool_call["id"])
