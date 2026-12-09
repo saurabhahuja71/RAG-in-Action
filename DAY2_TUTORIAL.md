@@ -382,6 +382,7 @@ You are ready for the next Day 2 section when you can:
 - distinguish a successful model response from successful retrieval and a
   confirmed grounded answer.
 
-The next Day 2 improvement is to return cleaner, section-aware chunks and add
-source names to the final answer. Day 3 will tune retrieval, add evaluation,
-and expose the pipeline through an API.
+The next lesson is Day 3: extend the single-tool assistant into a multi-tool
+agent, then expose a weather lookup through an MCP server. The Day 3 lesson
+continues to separate retrieval evidence, tool selection, and final answer
+generation.

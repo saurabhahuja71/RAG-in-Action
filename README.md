@@ -47,8 +47,8 @@ By completing this learning path, you will be able to:
 5. build a RAG pipeline with LangChain, retrievers, prompts, and an LLM;
 6. improve retrieval with Top-K selection, similarity search, MMR, and metadata filtering;
 7. add conversation memory and source citations;
-8. expose the application through a FastAPI REST API; and
-9. test and assess the application with different questions.
+8. build tool-calling agents that can select among trusted local and MCP tools; and
+9. test and assess retrieval, tool selection, and generated answers with different questions.
 
 ## Quick start
 
