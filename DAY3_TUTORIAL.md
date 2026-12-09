@@ -367,13 +367,35 @@ Try:
 
 ```text
 Employee:what is the weather in Bengaluru?
-Employee:how many casual leaves can I have?
-Employee:what is the hotel expense approval process?
 Employee:quit
 ```
 
 The expected startup line lists `get_weather` alongside the two HR tools. For
 the weather question, the client invokes the MCP tool, the MCP server calls
 Open-Meteo, and the result returns to Ollama before the final answer is shown.
-The weather lookup requires network access; HR questions use the local policy
-retrievers and do not require the weather API.
+The weather lookup requires network access. Leave and travel questions belong
+to [agent_tools.py](agent_tools.py) and use local policy retrievers; they do not
+need MCP.
+
+### Query MCP directly
+
+If the goal is to test MCP itself, use [query_mcp.py](query_mcp.py). This
+example does not call Ollama and does not use the HR RAG tools. It discovers the
+MCP server's tools and directly invokes `get_weather`:
+
+```bash
+.venv/bin/python query_mcp.py Bengaluru
+```
+
+Expected shape of the output:
+
+```text
+MCP tools: get_weather
+Weather for Bengaluru:
+[{... "text": "Bengaluru: temperature ..."}]
+```
+
+This is the smallest MCP test: `query_mcp.py` starts `mcp_server.py`, performs
+the MCP tool call, receives the result, and exits. Use `agent_mcp.py` only when
+you want Ollama to decide whether to call the HR RAG tools or the MCP weather
+tool.

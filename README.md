@@ -122,7 +122,8 @@ questions should not trigger an HR-policy tool.
 
 The Day 3 applications are [agent_tools.py](agent_tools.py), which combines
 two HR RAG tools, and [agent_mcp.py](agent_mcp.py), which adds a weather tool
-served by [mcp_server.py](mcp_server.py) over MCP.
+served by [mcp_server.py](mcp_server.py) over MCP. For a direct MCP query
+without an LLM, use [query_mcp.py](query_mcp.py).
 
 ## Repository layout
 
@@ -142,6 +143,7 @@ served by [mcp_server.py](mcp_server.py) over MCP.
 ├── agent_tools.py         # Day 3 multi-tool HR assistant
 ├── agent_mcp.py           # Day 3 HR plus MCP weather assistant
 ├── mcp_server.py          # MCP weather server used by agent_mcp.py
+├── query_mcp.py           # Direct MCP weather-tool query
 ├── rag.py                 # Leave-policy chunking and retrieval
 ├── hr_agent.py            # Early LLM-only HR assistant example
 ├── hr_agent_memory.py     # Early conversation-memory example
