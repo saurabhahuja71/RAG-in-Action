@@ -10,7 +10,9 @@ from langchain_core.messages import(
 
 llm = ChatOllama(
     model= "qwen3:8b",  # qwen3:8b --ollama
-    temperature=0   # 0-1, 0-2, 0 -- standard output --no creativty , 1-- creative output , 0.1,0.2,0.3, ....
+    temperature=0,   # 0-1, 0-2, 0 -- standard output --no creativty , 1-- creative output , 0.1,0.2,0.3, ....
+    base_url="http://127.0.0.1:11435",
+    client_kwargs={"trust_env": False},  # Ollama is local; do not send it through the corporate proxy.
 )
 
 @tool

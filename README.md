@@ -107,9 +107,19 @@ The Day 2 chunking examples are [chunking.py](chunking.py),
 [chunking_vector_db.py](chunking_vector_db.py). The integrated application is
 [agent.py](agent.py), with retrieval in [rag.py](rag.py).
 
-### Day 3 — Advanced RAG and deployment
+### Day 3 — Tool-calling agents and multi-source RAG
 
-Planned: Top-K tuning, similarity search versus MMR, metadata filtering, conversation memory, source citations, FastAPI, and API testing.
+**Status:** completed
+
+Tutorial: [DAY3_TUTORIAL.md](DAY3_TUTORIAL.md)
+
+You will learn how an agent chooses between a leave-policy retriever and a
+travel-expense PDF retriever, how tool calls are represented in LangChain
+messages, how retrieved context returns to the model, and why unsupported
+questions should not trigger an HR-policy tool.
+
+The Day 3 application is [agent_tools.py](agent_tools.py), using
+[rag.py](rag.py) and [rag_pdf.py](rag_pdf.py).
 
 ## Repository layout
 
@@ -118,13 +128,15 @@ Planned: Top-K tuning, similarity search versus MMR, metadata filtering, convers
 ├── documents/             # Sample HR policy files used by the lessons
 ├── DAY1_TUTORIAL.md       # Completed Day 1 lesson and indexing lab
 ├── DAY2_TUTORIAL.md       # Day 2 chunking lesson
+├── DAY3_TUTORIAL.md       # Day 3 tool-calling agent lesson
 ├── chunking.py            # Introductory text chunking exercise
 ├── chunking_headers.py    # Chunk documents by Markdown-style headers
 ├── chunking_token.py      # Chunk documents by token count
 ├── chunking_vector.py     # Generate local embeddings for chunks
 ├── chunking_vector_db.py  # Store chunks and embeddings in Chroma
 ├── chunking_incremental.py # Hash-based incremental chunk indexing
-├── agent.py               # Tool-calling HR assistant
+├── agent.py               # Day 2 single-tool HR assistant
+├── agent_tools.py         # Day 3 multi-tool HR assistant
 ├── rag.py                 # Leave-policy chunking and retrieval
 ├── hr_agent.py            # Early LLM-only HR assistant example
 ├── hr_agent_memory.py     # Early conversation-memory example
@@ -197,7 +209,7 @@ The course covers the lifecycle in three stages of learning:
 | --- | --- | --- |
 | Day 1 | LLMs and system prompts; conversation memory; RAG definition and architecture; document loading; text extraction; chunking; embeddings; vector storage; retrieval inspection | Completed |
 | Day 2 | Character, heading, and token chunking; LangChain document objects; retrievers; Top-K; prompt templates; context augmentation; LLM generation; simple RAG chain; query testing | In progress |
-| Day 3 | Similarity search versus MMR; metadata filtering; conversation memory; source citations; evaluation; FastAPI REST API; Postman; end-to-end project | Planned |
+| Day 3 | Tool-calling agents; multi-source RAG; leave and PDF policy tools; tool-call messages; unsupported-question routing; retrieval tracing | Completed |
 
 ### Day 1 outcome
 
@@ -209,7 +221,9 @@ Compare chunking strategies, then build a command-line RAG assistant that retrie
 
 ### Day 3 outcome
 
-Improve the assistant's retrieval and trustworthiness, add citations and evaluation, and deploy the complete pipeline as a REST API.
+Build a multi-tool HR assistant that selects the appropriate policy retriever,
+returns retrieved context to the model, and makes the tool-call and final-answer
+stages visible for debugging.
 
 ## Notes
 
