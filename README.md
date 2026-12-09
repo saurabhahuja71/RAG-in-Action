@@ -96,7 +96,9 @@ The existing [chunking.py](chunking.py) script is the repository's starting chun
 
 ### Day 2 — Chunking and building a RAG application
 
-In progress: compare character-, heading-, and token-based chunking before adding
+**Status:** completed
+
+Compare character-, heading-, and token-based chunking before adding
 retrievers, prompt templates, an LLM, and a simple RAG question-answering chain.
 
 Tutorial: [DAY2_TUTORIAL.md](DAY2_TUTORIAL.md)
@@ -109,7 +111,7 @@ The Day 2 chunking examples are [chunking.py](chunking.py),
 
 ### Day 3 — Tool-calling agents and multi-source RAG
 
-**Status:** completed
+**Status:** in progress
 
 Tutorial: [DAY3_TUTORIAL.md](DAY3_TUTORIAL.md)
 
@@ -208,8 +210,8 @@ The course covers the lifecycle in three stages of learning:
 | Stage | Main topics | Status |
 | --- | --- | --- |
 | Day 1 | LLMs and system prompts; conversation memory; RAG definition and architecture; document loading; text extraction; chunking; embeddings; vector storage; retrieval inspection | Completed |
-| Day 2 | Character, heading, and token chunking; LangChain document objects; retrievers; Top-K; prompt templates; context augmentation; LLM generation; simple RAG chain; query testing | In progress |
-| Day 3 | Tool-calling agents; multi-source RAG; leave and PDF policy tools; tool-call messages; unsupported-question routing; retrieval tracing | Completed |
+| Day 2 | Character, heading, and token chunking; LangChain document objects; retrievers; Top-K; prompt templates; context augmentation; LLM generation; simple RAG chain; query testing | Completed |
+| Day 3 | Tool-calling agents; multi-source RAG; leave and PDF policy tools; tool-call messages; unsupported-question routing; retrieval tracing | In progress |
 
 ### Day 1 outcome
 
@@ -219,9 +221,9 @@ Build a local searchable index from the sample HR policies and understand why cl
 
 Compare chunking strategies, then build a command-line RAG assistant that retrieves policy chunks and uses them as context when generating answers.
 
-### Day 3 outcome
+### Day 3 target outcome
 
-Build a multi-tool HR assistant that selects the appropriate policy retriever,
+Build and verify a multi-tool HR assistant that selects the appropriate policy retriever,
 returns retrieved context to the model, and makes the tool-call and final-answer
 stages visible for debugging.
 
