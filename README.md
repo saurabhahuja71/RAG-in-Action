@@ -120,8 +120,9 @@ travel-expense PDF retriever, how tool calls are represented in LangChain
 messages, how retrieved context returns to the model, and why unsupported
 questions should not trigger an HR-policy tool.
 
-The Day 3 application is [agent_tools.py](agent_tools.py), using
-[rag.py](rag.py) and [rag_pdf.py](rag_pdf.py).
+The Day 3 applications are [agent_tools.py](agent_tools.py), which combines
+two HR RAG tools, and [agent_mcp.py](agent_mcp.py), which adds a weather tool
+served by [mcp_server.py](mcp_server.py) over MCP.
 
 ## Repository layout
 
@@ -139,6 +140,8 @@ The Day 3 application is [agent_tools.py](agent_tools.py), using
 ├── chunking_incremental.py # Hash-based incremental chunk indexing
 ├── agent.py               # Day 2 single-tool HR assistant
 ├── agent_tools.py         # Day 3 multi-tool HR assistant
+├── agent_mcp.py           # Day 3 HR plus MCP weather assistant
+├── mcp_server.py          # MCP weather server used by agent_mcp.py
 ├── rag.py                 # Leave-policy chunking and retrieval
 ├── hr_agent.py            # Early LLM-only HR assistant example
 ├── hr_agent_memory.py     # Early conversation-memory example
@@ -211,7 +214,7 @@ The course covers the lifecycle in three stages of learning:
 | --- | --- | --- |
 | Day 1 | LLMs and system prompts; conversation memory; RAG definition and architecture; document loading; text extraction; chunking; embeddings; vector storage; retrieval inspection | Completed |
 | Day 2 | Character, heading, and token chunking; LangChain document objects; retrievers; Top-K; prompt templates; context augmentation; LLM generation; simple RAG chain; query testing | Completed |
-| Day 3 | Tool-calling agents; multi-source RAG; leave and PDF policy tools; tool-call messages; unsupported-question routing; retrieval tracing | In progress |
+| Day 3 | Tool-calling agents; multi-source RAG; leave and PDF policy tools; MCP weather server; tool-call messages; unsupported-question routing; retrieval tracing | In progress |
 
 ### Day 1 outcome
 

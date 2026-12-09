@@ -320,3 +320,60 @@ prompt-injection defenses, structured error handling, evaluation, and human
 review for employment decisions. Tool calling improves routing; it does not by
 itself guarantee that a retrieved policy is current or that a generated answer
 is correct.
+
+## 11. Add an MCP tool
+
+The screenshots in the Day 3 lesson show the next integration: an MCP server
+that exposes `get_weather(city)`. The implementation is split into two files:
+
+- [mcp_server.py](mcp_server.py) defines the `FastMCP` server and calls the
+  Open-Meteo geocoding and forecast APIs;
+- [agent_mcp.py](agent_mcp.py) starts that server over stdio with
+  `MultiServerMCPClient`, loads its tool schema, and combines it with the two
+  HR RAG tools.
+
+The MCP server is a separate process. Its stdout is reserved for MCP protocol
+messages, so diagnostic output belongs in the client or on stderr.
+
+```mermaid
+flowchart LR
+    U[Employee question] --> A[agent_mcp.py]
+    A --> O[Ollama chooses a tool]
+    O --> H[get_leave_policy or get_travel_expense_policy]
+    H --> R[Local HR RAG]
+    O --> M[get_weather]
+    M -. MCP stdio .-> S[mcp_server.py]
+    S --> W[Open-Meteo APIs]
+    R --> T[Tool result]
+    W --> T
+    T --> F[Ollama final answer]
+```
+
+Install the additional adapter dependency in the active virtual environment:
+
+```bash
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Run the combined HR and MCP assistant from the repository root:
+
+```bash
+export OLLAMA_HOST=127.0.0.1:11435
+.venv/bin/python agent_mcp.py
+```
+
+Try:
+
+```text
+Employee:what is the weather in Bengaluru?
+Employee:how many casual leaves can I have?
+Employee:what is the hotel expense approval process?
+Employee:quit
+```
+
+The expected startup line lists `get_weather` alongside the two HR tools. For
+the weather question, the client invokes the MCP tool, the MCP server calls
+Open-Meteo, and the result returns to Ollama before the final answer is shown.
+The weather lookup requires network access; HR questions use the local policy
+retrievers and do not require the weather API.
